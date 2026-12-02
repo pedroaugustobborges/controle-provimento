@@ -539,7 +539,7 @@ export default function VagasPage() {
 
   const { linksMap: vagaBancoLinksMap } = useVagaBancoLinks();
 
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const currentTab = searchParams.get("tab") || "list";
   const navigate = useNavigate();
   const location = useLocation();
@@ -622,7 +622,21 @@ export default function VagasPage() {
     useState<Vaga | null>(null);
   const [vagaParaExcluir, setVagaParaExcluir] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
+  const currentPage = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
+  const setCurrentPage = useCallback(
+    (page: number | ((prev: number) => number)) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          const resolved = typeof page === "function" ? page(Math.max(1, parseInt(prev.get("page") || "1", 10))) : page;
+          next.set("page", String(resolved));
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
   const [isRequestUpdateOpen, setIsRequestUpdateOpen] = useState(false);
   const [vagaForUpdate, setVagaForUpdate] = useState<Vaga | null>(null);
@@ -1231,7 +1245,14 @@ export default function VagasPage() {
     filterSemMovimentacao,
   ]);
 
+  // Skip page reset on initial mount so the URL's ?page=N is preserved when
+  // the user navigates back from a vaga detail page.
+  const isFirstRenderRef = useRef(true);
   useEffect(() => {
+    if (isFirstRenderRef.current) {
+      isFirstRenderRef.current = false;
+      return;
+    }
     setCurrentPage(1);
   }, [
     search,

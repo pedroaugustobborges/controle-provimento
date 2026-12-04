@@ -3063,7 +3063,7 @@ export default function VagaDetalhePage() {
                                       Selecionar plantão...
                                     </span>
                                   </SelectItem>
-                                  {["ímpar", "par", "diarista"].map((p) => (
+                                  {["ímpar", "par", "diarista", "12x60"].map((p) => (
                                     <SelectItem key={p} value={p}>
                                       {p.charAt(0).toUpperCase() + p.slice(1)}
                                     </SelectItem>

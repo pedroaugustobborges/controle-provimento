@@ -20,7 +20,7 @@ import { ConvocacaoDialog } from '@/components/ConvocacaoDialog';
 import { DevolutivaDialog } from '@/components/DevolutivaDialog';
 import { StatusBadge } from '@/components/StatusBadge';
 import { ExportButton } from '@/components/ExportButton';
-import { formatDate, filterByRegionAndUnit } from '@/lib/vagaUtils';
+import { formatDate, filterByRegionAndUnit, unitIsAllowed } from '@/lib/vagaUtils';
 import { STATUS_CONVOCACAO_LABELS } from '@/types/vaga';
 import { PageHeader } from '@/components/PageHeader';
 import {
@@ -707,7 +707,7 @@ export default function ConvocacoesPage() {
     const base = filterByRegionAndUnit(convocacoes, selectedRegion, globalUnit);
     return base.filter(c =>
       currentUser.visualiza_todas_unidades ||
-      (currentUser.unidades_vinculadas ?? []).includes(c.unidade),
+      unitIsAllowed(c.unidade, currentUser.unidades_vinculadas ?? []),
     );
   }, [convocacoes, currentUser, selectedRegion, globalUnit]);
 

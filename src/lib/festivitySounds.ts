@@ -130,16 +130,159 @@ function playPascoa(ac: AudioContext) {
   tone(ac, 1047, t + 0.50, 1.0, 'triangle', 0.12, 0.03, 0.80);
 }
 
-/** 🌽 Festa Junina — bright triangle-bell ascending run, repeated */
+/** 🌽 Festa Junina — Zabumba + Triângulo FM + Sanfona (from text-soundeffects.html) */
 function playFestaJunina(ac: AudioContext) {
   const t = ac.currentTime;
-  [523, 587, 659, 784, 1047].forEach((f, i) => {
-    tone(ac, f, t + i * 0.09, 0.22, 'triangle', 0.24, 0.004, 0.14);
-  });
-  // Quick echo descent
-  [784, 659, 523].forEach((f, i) => {
-    tone(ac, f, t + 0.55 + i * 0.08, 0.18, 'triangle', 0.17, 0.004, 0.12);
-  });
+
+  // Procedural room reverb (impulse response)
+  const irLen = Math.round(ac.sampleRate * 1.4);
+  const impulse = ac.createBuffer(2, irLen, ac.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const ch = impulse.getChannelData(c);
+    for (let i = 0; i < irLen; i++)
+      ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 3.0);
+  }
+  const convolver = ac.createConvolver();
+  convolver.buffer = impulse;
+  const rvGain = ac.createGain();
+  rvGain.gain.value = 0.28;
+  convolver.connect(rvGain);
+  rvGain.connect(ac.destination);
+
+  function route(node: AudioNode, wet = 0.25) {
+    node.connect(ac.destination);
+    if (wet > 0) {
+      const send = ac.createGain();
+      send.gain.value = wet;
+      node.connect(send);
+      send.connect(convolver);
+    }
+  }
+
+  function noiseBurst(
+    start: number, dur: number, vol = 0.4,
+    type: BiquadFilterType = 'bandpass', freq = 1200, q = 1.5, endFreq?: number,
+  ) {
+    const len = Math.ceil(ac.sampleRate * dur);
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++)
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    const filter = ac.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.setValueAtTime(freq, start);
+    if (endFreq) filter.frequency.exponentialRampToValueAtTime(endFreq, start + dur);
+    filter.Q.value = q;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(vol, start);
+    src.connect(filter);
+    filter.connect(g);
+    route(g, 0.35);
+    src.start(start);
+  }
+
+  function skinDrum(start: number, pitch: number, dur: number, vol = 0.65, slap = false) {
+    const osc = ac.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(pitch * 1.65, start);
+    osc.frequency.exponentialRampToValueAtTime(pitch, start + 0.045);
+    osc.frequency.exponentialRampToValueAtTime(pitch * 0.82, start + dur);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(vol, start);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    osc.connect(g);
+    route(g, 0.25);
+    osc.start(start);
+    osc.stop(start + dur + 0.03);
+    noiseBurst(start, slap ? 0.06 : 0.025, slap ? vol * 0.65 : vol * 0.25,
+      'bandpass', slap ? 1400 : 600, 1.5);
+  }
+
+  function fmBell(start: number, freq: number, dur: number, vol = 0.25) {
+    const carrier = ac.createOscillator();
+    const mod = ac.createOscillator();
+    const modGain = ac.createGain();
+    const outGain = ac.createGain();
+    carrier.type = 'sine';
+    mod.type = 'sine';
+    carrier.frequency.setValueAtTime(freq, start);
+    mod.frequency.setValueAtTime(freq * 2.756, start);
+    modGain.gain.setValueAtTime(freq * 1.8, start);
+    modGain.gain.exponentialRampToValueAtTime(1, start + dur * 0.45);
+    outGain.gain.setValueAtTime(0.001, start);
+    outGain.gain.linearRampToValueAtTime(vol, start + 0.01);
+    outGain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    mod.connect(modGain);
+    modGain.connect(carrier.frequency);
+    carrier.connect(outGain);
+    route(outGain, 0.5);
+    carrier.start(start);
+    mod.start(start);
+    carrier.stop(start + dur + 0.05);
+    mod.stop(start + dur + 0.05);
+  }
+
+  function warmBrass(start: number, freq: number, dur: number, vol = 0.25, isAccordion = false) {
+    const osc1 = ac.createOscillator();
+    const osc2 = ac.createOscillator();
+    osc1.type = 'sawtooth';
+    osc2.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(freq * 0.997, start);
+    osc2.frequency.setValueAtTime(freq * (isAccordion ? 1.005 : 1.002), start);
+    if (!isAccordion) {
+      osc1.frequency.setValueAtTime(freq * 0.96, start);
+      osc1.frequency.exponentialRampToValueAtTime(freq, start + 0.045);
+    }
+    const filter = ac.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.Q.value = isAccordion ? 1.2 : 2.0;
+    filter.frequency.setValueAtTime(350, start);
+    filter.frequency.exponentialRampToValueAtTime(isAccordion ? 2200 : 1850, start + 0.07);
+    filter.frequency.exponentialRampToValueAtTime(950, start + dur);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.001, start);
+    g.gain.linearRampToValueAtTime(vol, start + 0.05);
+    g.gain.setValueAtTime(vol * 0.85, start + dur * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(g);
+    route(g, 0.4);
+    osc1.start(start);
+    osc2.start(start);
+    osc1.stop(start + dur + 0.04);
+    osc2.stop(start + dur + 0.04);
+  }
+
+  // ── Rhythm: Zabumba + Triângulo (2 bars) ─────────────────────────────────
+  const step = 0.145;
+  for (let bar = 0; bar < 2; bar++) {
+    const b = t + bar * (step * 8);
+    skinDrum(b + 0 * step, 62,  0.32, 0.75, false);
+    skinDrum(b + 2 * step, 140, 0.12, 0.45, true);
+    skinDrum(b + 3 * step, 66,  0.28, 0.70, false);
+    skinDrum(b + 4 * step, 62,  0.32, 0.75, false);
+    skinDrum(b + 6 * step, 140, 0.12, 0.45, true);
+    skinDrum(b + 7 * step, 66,  0.28, 0.70, false);
+    [0, 1, 2, 3, 4, 5, 6, 7].forEach((s) => {
+      const isOpen = s === 2 || s === 6;
+      fmBell(b + s * step, 4186, isOpen ? 0.28 : 0.045, isOpen ? 0.14 : 0.06);
+    });
+  }
+
+  // ── Melody: Sanfona (Accordion) Baião phrase ──────────────────────────────
+  const sanfonaNotes: [number, number, number][] = [
+    [392.00, 0.00, 0.24],
+    [440.00, 0.29, 0.24],
+    [493.88, 0.58, 0.45],
+    [587.33, 1.16, 0.38],
+    [587.33, 1.60, 0.24],
+    [493.88, 1.89, 0.24],
+    [523.25, 2.18, 0.55],
+  ];
+  sanfonaNotes.forEach(([f, d, dur]) => warmBrass(t + d, f, dur, 0.22, true));
 }
 
 /** 🇧🇷 Independência — short trumpet-like ascending fanfare */

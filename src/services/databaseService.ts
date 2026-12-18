@@ -57,7 +57,7 @@ export class DatabaseService {
       'data_envio_edital', 'data_publicacao', 'data_homologacao', 'data_convocacao',
       'numero_edital', 'numero_processo_seletivo', 'etapa', 'publicacao', 'prioridade',
       'mes_referencia', 'import_batch_id', 'origem', 'data_importacao',
-      'unidade_trabalho', 'unidades_banco_talentos', 'distribuicao_vagas',
+      'unidade_trabalho', 'unidades_banco_talentos', 'distribuicao_vagas', 'distribuicao_aprovacao',
       'observacoes_gestor', 'status_aprovacao_gestor', 'gestor_aprovador_id',
       'url_reachr', 'detalhes_acompanhamento', 'admissao_efetivada_acompanhamento',
       'admissao_enviada_acompanhamento', 'status_oitiva_convocacao_planilha',
@@ -147,17 +147,43 @@ export class DatabaseService {
       });
 
       if ((error as any).code === 'PGRST116') {
-        // Could be concurrency mismatch OR RLS blocking the row
-        // Verify by checking if row exists
+        // Could be a stale local version (another save bumped the DB version while
+        // the user was editing) OR genuine concurrency OR RLS blocking.
         const { data: rowCheck } = await supabase
           .from(table)
           .select('version')
           .eq('id', id)
           .maybeSingle();
 
-        if (rowCheck && (rowCheck as any).version !== currentVersion) {
+        if (!rowCheck) {
+          // Row does not exist or RLS prevents reading it
+          return { data: null, error: new Error('Sem permissão para atualizar este registro ou registro não encontrado.') };
+        }
+
+        const freshVersion = (rowCheck as any).version ?? 0;
+        if (freshVersion !== currentVersion) {
+          // The local store had a stale version. Retry once with the actual DB version
+          // so the save goes through. This is the common case when a previous save
+          // (e.g. fluxo update) incremented the version while the user was filling in
+          // a different section (e.g. APROVAÇÃO DA UNIDADE).
+          const retryPayload = { ...payload, version: freshVersion + 1 };
+          const { data: retryData, error: retryError } = await supabase
+            .from(table)
+            .update(retryPayload)
+            .eq('id', id)
+            .eq('version', freshVersion)
+            .select()
+            .single();
+
+          if (!retryError && retryData) {
+            this.logAudit(table, id, 'UPDATE', userId, { version: freshVersion }, retryData);
+            return { data: retryData as T, error: null };
+          }
+
+          // Retry also failed — a concurrent edit arrived in the same narrow window
           return { data: null, error: new Error('Erro de concorrência: O registro foi modificado por outro usuário. Recarregue a página.') };
         }
+
         return { data: null, error: new Error('Sem permissão para atualizar este registro ou registro não encontrado.') };
       }
       return { data: null, error };

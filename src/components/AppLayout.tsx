@@ -53,6 +53,7 @@ import {
 import { AgieChat } from "./chat/AgieChat";
 // InactivityLogout removido — logout por inatividade desabilitado a pedido do time
 import { UserSessionTracker } from "./UserSessionTracker";
+import { FestivityBadge } from "./FestivityBadge";
 import { UpdateBanner } from "./UpdateBanner";
 import { AccessHistoryPopoverContent } from "./AccessHistoryPopoverContent";
 import { Input } from "@/components/ui/input";
@@ -940,34 +941,43 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   }}
                 />
 
-                <button
-                  onClick={() => setShowProfile(true)}
-                  style={{
-                    borderRadius: "50%", overflow: "hidden",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    width: isCompact ? "32px" : "38px",
-                    height: isCompact ? "32px" : "38px",
-                    outline: "none",
-                    boxShadow: isDark
-                      ? "0 0 0 2px rgba(129,140,248,0.45), 0 0 12px rgba(129,140,248,0.20)"
-                      : "0 0 0 2px rgba(99,102,241,0.35)",
-                    transition: "all 0.25s",
-                    cursor: "pointer",
-                    flexShrink: 0,
-                  }}
-                >
-                  {currentUser?.avatar_url ? (
-                    <img
-                      src={currentUser.avatar_url}
-                      alt={userName}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="h-full w-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">
-                      {initials}
-                    </div>
-                  )}
-                </button>
+                {/* Avatar + festivity corner badge ───────────────────────── */}
+                <div style={{ position: "relative", flexShrink: 0 }}>
+                  <button
+                    onClick={() => setShowProfile(true)}
+                    style={{
+                      borderRadius: "50%", overflow: "hidden",
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      width: isCompact ? "32px" : "38px",
+                      height: isCompact ? "32px" : "38px",
+                      outline: "none",
+                      boxShadow: isDark
+                        ? "0 0 0 2px rgba(129,140,248,0.45), 0 0 12px rgba(129,140,248,0.20)"
+                        : "0 0 0 2px rgba(99,102,241,0.35)",
+                      transition: "all 0.25s",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {currentUser?.avatar_url ? (
+                      <img
+                        src={currentUser.avatar_url}
+                        alt={userName}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="h-full w-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">
+                        {initials}
+                      </div>
+                    )}
+                  </button>
+
+                  {/* Festivity badge overlaid on avatar corner */}
+                  <FestivityBadge
+                    userName={userName}
+                    isDark={isDark}
+                    isCompact={isCompact}
+                  />
+                </div>
               </div>
             </div>
 

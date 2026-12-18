@@ -231,6 +231,67 @@
   padding: 12px 16px;
 }
 
+/* ── Festivity badge animations ──────────────────────────────────────────── */
+
+@keyframes festivBounce {
+  0%, 100% { transform: translateY(0); }
+  35%       { transform: translateY(-7px); }
+  60%       { transform: translateY(-3px); }
+}
+
+@keyframes festivWiggle {
+  0%, 100% { transform: rotate(0deg); }
+  20%       { transform: rotate(-13deg); }
+  60%       { transform: rotate(13deg); }
+  80%       { transform: rotate(-6deg); }
+}
+
+@keyframes festivFlicker {
+  0%, 100% { opacity: 1;   transform: scale(1);    }
+  20%       { opacity: 0.6; transform: scale(0.93); }
+  45%       { opacity: 1;   transform: scale(1.06); }
+  70%       { opacity: 0.75; transform: scale(0.97); }
+}
+
+@keyframes festivShimmer {
+  0%, 100% { transform: scale(1);    filter: brightness(1);   }
+  50%       { transform: scale(1.12); filter: brightness(1.35); }
+}
+
+@keyframes festivRainbow {
+  0%   { filter: hue-rotate(0deg)   saturate(1.6); }
+  100% { filter: hue-rotate(360deg) saturate(1.6); }
+}
+
+@keyframes festivFloat {
+  0%, 100% { transform: translateY(0)    rotate(0deg);  opacity: 0.55; }
+  50%       { transform: translateY(-10px) rotate(6deg); opacity: 0.90; }
+}
+
+@keyframes festivPing {
+  0%   { transform: scale(0.9); opacity: 0.55; }
+  75%  { transform: scale(1.9); opacity: 0;    }
+  100% { transform: scale(1.9); opacity: 0;    }
+}
+
+.festiv-bounce  { animation: festivBounce  1.8s ease-in-out infinite; }
+.festiv-wiggle  { animation: festivWiggle  1.4s ease-in-out infinite; }
+.festiv-flicker { animation: festivFlicker 2.2s ease-in-out infinite; }
+.festiv-shimmer { animation: festivShimmer 2.0s ease-in-out infinite; }
+.festiv-rainbow { animation: festivRainbow 3.0s linear     infinite; }
+.festiv-float   { animation: festivFloat   3.2s ease-in-out infinite; }
+.festiv-ping    { animation: festivPing    2.8s ease-out    infinite; }
+
+@keyframes festivHeaderShine {
+  0%          { left: -80%; opacity: 0;   }
+  8%          { opacity: 1;               }
+  52%, 100%   { left: 160%; opacity: 0;   }
+}
+.festiv-header-shine {
+  animation: festivHeaderShine 5s ease-in-out infinite;
+  animation-delay: 0.8s;
+}
+
 
 .dash-stat-number {
   animation: dashNumberPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;

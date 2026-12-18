@@ -5,6 +5,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { getActiveFestivity, FestivityConfig } from "@/hooks/useFestivity";
+import { playFestivitySound } from "@/lib/festivitySounds";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -99,6 +100,7 @@ export function FestivityBadge({ userName, isDark, isCompact }: Props) {
             padding: 0,
             transition: "transform 0.18s",
           }}
+          onClick={() => { if (!open) playFestivitySound(festivity.key); }}
           onMouseEnter={(e) => {
             (e.currentTarget as HTMLButtonElement).style.transform = "scale(1.3)";
           }}

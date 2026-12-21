@@ -1192,7 +1192,11 @@ export const useVagasStore = create<VagasState>()(
           if (user) {
             await supabase.from('notificacoes').update({ lida: true }).eq('usuario_id', user.id);
           }
-          set((s) => ({ historicoMensagens: s.historicoMensagens.map((m) => ({ ...m, lida: true })), temNovasMensagens: false }));
+          set((s) => ({
+            notificacoes: s.notificacoes.map((n: any) => ({ ...n, lida: true })),
+            historicoMensagens: s.historicoMensagens.map((m) => ({ ...m, lida: true })),
+            temNovasMensagens: false,
+          }));
         } catch (err) {
           console.error('[marcarTodasLidas] error:', err);
         }

@@ -245,10 +245,31 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     return result;
   }, [bancos, currentUser]);
 
+  // Track which validade alerts the user has dismissed (by processo seletivo key)
+  const [dismissedValidadeKeys, setDismissedValidadeKeys] = useState<Set<string>>(() => {
+    try {
+      const stored = localStorage.getItem('gdp_dismissed_validade_alerts');
+      return new Set(stored ? JSON.parse(stored) : []);
+    } catch { return new Set(); }
+  });
+
+  const activeValidadeAlerts = useMemo(
+    () => validadeAlerts.filter(va => !dismissedValidadeKeys.has(va.numero_processo_seletivo)),
+    [validadeAlerts, dismissedValidadeKeys],
+  );
+
+  const dismissAllValidadeAlerts = () => {
+    setDismissedValidadeKeys(prev => {
+      const next = new Set([...prev, ...validadeAlerts.map(va => va.numero_processo_seletivo)]);
+      try { localStorage.setItem('gdp_dismissed_validade_alerts', JSON.stringify([...next])); } catch { /* ignore */ }
+      return next;
+    });
+  };
+
   const unreadAlertsCount =
     alertas.filter((a) => a.status === "nao_lido").length +
     unreadNotifPessoaisCount +
-    validadeAlerts.length;
+    activeValidadeAlerts.length;
   const mainRef = useRef<HTMLDivElement>(null);
   const [onlineUsers, setOnlineUsers] = useState<any[]>([]);
 
@@ -734,12 +755,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         {unreadAlertsCount > 0 && (
                           <button
                             onClick={() => {
-                              notifPessoais
-                                .filter((n: any) => !n.lida)
-                                .forEach((n: any) => marcarNotificacaoLida(n.id));
+                              // Mark all personal notifications as read (single batch DB call)
+                              marcarTodasLidas();
+                              // Mark all system alertas as read
                               alertas
                                 .filter((a) => a.status === "nao_lido")
                                 .forEach((a) => updateAlerta(a.id, { status: "lido" }));
+                              // Dismiss computed validade alerts (no DB row — dismissed locally)
+                              dismissAllValidadeAlerts();
                             }}
                             style={{ flexShrink: 0, fontSize: 10, fontWeight: 600, color: isDark ? "rgba(255,255,255,0.40)" : "#94a3b8", padding: "5px 10px", borderRadius: 8, background: "transparent", border: "none", cursor: "pointer", whiteSpace: "nowrap", transition: "color 0.2s" }}
                             onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#818cf8"; }}
@@ -753,7 +776,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
                     {/* ── List ── */}
                     <div className="max-h-[420px] overflow-y-auto">
-                      {notifPessoais.length === 0 && alertas.length === 0 && validadeAlerts.length === 0 ? (
+                      {notifPessoais.length === 0 && alertas.length === 0 && activeValidadeAlerts.length === 0 ? (
                         /* Empty state */
                         <div style={{ padding: "56px 24px", display: "flex", flexDirection: "column", alignItems: "center", gap: 16, textAlign: "center" }}>
                           <div style={{ width: 64, height: 64, borderRadius: 16, background: isDark ? "rgba(255,255,255,0.06)" : "#f8fafc", border: `1px solid ${isDark ? "rgba(255,255,255,0.09)" : "#f1f5f9"}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -847,7 +870,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                             })}
 
                           {/* Validity deadline alerts */}
-                          {validadeAlerts.map((va) => (
+                          {activeValidadeAlerts.map((va) => (
                             <button
                               key={`validade-${va.numero_processo_seletivo}`}
                               onClick={() => navigate(`/banco-talentos?openProcesso=${encodeURIComponent(va.numero_processo_seletivo)}`)}

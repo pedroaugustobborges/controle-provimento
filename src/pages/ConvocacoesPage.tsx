@@ -658,11 +658,18 @@ export default function ConvocacoesPage() {
   const [dateRange, setDateRange] = useState<{ from: Date | undefined; to: Date | undefined }>({
     from: undefined, to: undefined,
   });
+  const [listPage, setListPage] = useState(1);
+  const LIST_PAGE_SIZE = 50;
 
   // Ensure convocações are loaded — they're not fetched by AppLayout
   useEffect(() => {
     if (!isConvocacoesLoaded) fetchConvocacoes();
   }, []);
+
+  // Reset list pagination when filters change
+  useEffect(() => {
+    setListPage(1);
+  }, [search, statusFilter, dateRange, selectedUnidade]);
 
   useEffect(() => {
     const tab = searchParams.get('tab');
@@ -1103,12 +1110,34 @@ export default function ConvocacoesPage() {
         {view === 'list' && (() => {
           // In list view, only show root convocações (not reenvios — they appear inside their parent's history)
           const rootConvocacoes = filteredConvocacoes.filter(c => !c.reenvio_de);
+          const totalPages = Math.max(1, Math.ceil(rootConvocacoes.length / LIST_PAGE_SIZE));
+          const safePage = Math.min(listPage, totalPages);
+          const pageStart = (safePage - 1) * LIST_PAGE_SIZE;
+          const pagedConvocacoes = rootConvocacoes.slice(pageStart, pageStart + LIST_PAGE_SIZE);
+
+          // Build page number buttons (show at most 7 around current)
+          const pageButtons: (number | '...')[] = [];
+          if (totalPages <= 7) {
+            for (let i = 1; i <= totalPages; i++) pageButtons.push(i);
+          } else {
+            pageButtons.push(1);
+            if (safePage > 3) pageButtons.push('...');
+            for (let i = Math.max(2, safePage - 1); i <= Math.min(totalPages - 1, safePage + 1); i++) pageButtons.push(i);
+            if (safePage < totalPages - 2) pageButtons.push('...');
+            pageButtons.push(totalPages);
+          }
+
           return (
             <div className="space-y-2.5">
               {/* Header row */}
               <div className="flex items-center justify-between px-1">
                 <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
                   {rootConvocacoes.length} convocaç{rootConvocacoes.length === 1 ? 'ão' : 'ões'} encontrada{rootConvocacoes.length !== 1 ? 's' : ''}
+                  {totalPages > 1 && (
+                    <span className="ml-2 normal-case font-medium text-slate-300">
+                      · página {safePage} de {totalPages}
+                    </span>
+                  )}
                 </p>
                 {(search || statusFilter || dateRange.from) && (
                   <button
@@ -1124,20 +1153,68 @@ export default function ConvocacoesPage() {
               {rootConvocacoes.length === 0 ? (
                 <EmptyState label="Nenhuma convocação encontrada para os filtros aplicados." />
               ) : (
-                <div className="flex flex-col gap-2">
-                  {rootConvocacoes.map(c => (
-                    <ConvocacaoCard
-                      key={c.id}
-                      c={c}
-                      reenvios={reenviosByParent[c.id] ?? []}
-                      onEdit={() => handleEditConvocacao(c)}
-                      onDevolutiva={() => { setSelectedConvocacao(c); setIsDevolutivaOpen(true); }}
-                      onDetalhes={() => { setConvocacaoParaAcao(c); setIsDetalhesOpen(true); }}
-                      onDelete={() => { setRegistroParaExcluir(c.id); setIsDeleteDialogOpen(true); }}
-                      onReenviar={() => handleReenviar(c)}
-                    />
-                  ))}
-                </div>
+                <>
+                  <div className="flex flex-col gap-2">
+                    {pagedConvocacoes.map(c => (
+                      <ConvocacaoCard
+                        key={c.id}
+                        c={c}
+                        reenvios={reenviosByParent[c.id] ?? []}
+                        onEdit={() => handleEditConvocacao(c)}
+                        onDevolutiva={() => { setSelectedConvocacao(c); setIsDevolutivaOpen(true); }}
+                        onDetalhes={() => { setConvocacaoParaAcao(c); setIsDetalhesOpen(true); }}
+                        onDelete={() => { setRegistroParaExcluir(c.id); setIsDeleteDialogOpen(true); }}
+                        onReenviar={() => handleReenviar(c)}
+                      />
+                    ))}
+                  </div>
+
+                  {/* Pagination controls */}
+                  {totalPages > 1 && (
+                    <div className="flex items-center justify-between pt-2">
+                      <p className="text-[11px] text-slate-400 font-medium">
+                        Exibindo {pageStart + 1}–{Math.min(pageStart + LIST_PAGE_SIZE, rootConvocacoes.length)} de {rootConvocacoes.length}
+                      </p>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={safePage === 1}
+                          onClick={() => { setListPage(safePage - 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                          className="h-8 w-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 text-xs font-bold hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                        >
+                          ‹
+                        </button>
+                        {pageButtons.map((btn, i) =>
+                          btn === '...' ? (
+                            <span key={`ellipsis-${i}`} className="h-8 w-8 flex items-center justify-center text-xs text-slate-400 select-none">…</span>
+                          ) : (
+                            <button
+                              key={btn}
+                              type="button"
+                              onClick={() => { setListPage(btn); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                              className={cn(
+                                'h-8 w-8 flex items-center justify-center rounded-lg border text-xs font-bold transition-all',
+                                btn === safePage
+                                  ? 'border-primary/30 bg-primary/5 text-primary shadow-sm'
+                                  : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:border-slate-300',
+                              )}
+                            >
+                              {btn}
+                            </button>
+                          )
+                        )}
+                        <button
+                          type="button"
+                          disabled={safePage === totalPages}
+                          onClick={() => { setListPage(safePage + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                          className="h-8 w-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 text-xs font-bold hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                        >
+                          ›
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           );

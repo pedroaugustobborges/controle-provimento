@@ -313,42 +313,18 @@ function playConscienciaNegra(ac: AudioContext) {
   });
 }
 
-/** ⚽ Copa 2027 — referee whistle + excited ascending fanfare */
-function playCopa(ac: AudioContext) {
-  const t = ac.currentTime;
-  // Whistle: short high sine with slight pitch drop
-  const osc  = ac.createOscillator();
-  const gain = ac.createGain();
-  osc.connect(gain);
-  gain.connect(ac.destination);
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(2900, t);
-  osc.frequency.linearRampToValueAtTime(2600, t + 0.35);
-  gain.gain.setValueAtTime(0, t);
-  gain.gain.linearRampToValueAtTime(0.28, t + 0.01);
-  gain.gain.setValueAtTime(0.28, t + 0.28);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
-  osc.start(t);
-  osc.stop(t + 0.5);
-  // Crowd energy ascending notes
-  [523, 659, 784, 1047].forEach((f, i) => {
-    tone(ac, f, t + 0.48 + i * 0.09, 0.22, 'triangle', 0.20, 0.005, 0.14);
-  });
+/** ⚽ Copa 2027 — brasil.mpeg */
+function playCopa(_ac: AudioContext) {
+  const a = new Audio('/brasil.mpeg');
+  a.volume = 0.5;
+  a.play().catch(() => { /* autoplay blocked — fail silently */ });
 }
 
-/** 🏅 Olimpíadas 2028 — 4-note Olympic-style fanfare */
-function playOlimpiadas(ac: AudioContext) {
-  const t = ac.currentTime;
-  const motif: [number, number, number][] = [
-    [523, 0,    0.30],
-    [523, 0.34, 0.20],
-    [784, 0.58, 0.44],
-    [659, 1.06, 0.70],
-  ];
-  motif.forEach(([f, dt, dur]) => {
-    tone(ac, f,     t + dt, dur, 'triangle', 0.24, 0.01, dur * 0.35);
-    tone(ac, f * 2, t + dt, dur, 'sine',     0.07, 0.01, dur * 0.35);
-  });
+/** 🏅 Olimpíadas 2028 — brasil.mpeg */
+function playOlimpiadas(_ac: AudioContext) {
+  const a = new Audio('/brasil.mpeg');
+  a.volume = 0.5;
+  a.play().catch(() => { /* autoplay blocked — fail silently */ });
 }
 
 // ── Public API ───────────────────────────────────────────────────────────────

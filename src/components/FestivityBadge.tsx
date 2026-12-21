@@ -100,9 +100,12 @@ export function FestivityBadge({ userName, isDark, isCompact }: Props) {
             padding: 0,
             transition: "transform 0.18s",
           }}
-          onClick={() => { if (!open) playFestivitySound(festivity.key); }}
+          onClick={() => {
+            if (!open) playFestivitySound(festivity.key);
+          }}
           onMouseEnter={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.transform = "scale(1.3)";
+            (e.currentTarget as HTMLButtonElement).style.transform =
+              "scale(1.3)";
           }}
           onMouseLeave={(e) => {
             (e.currentTarget as HTMLButtonElement).style.transform = "scale(1)";
@@ -411,7 +414,7 @@ export function FestivityBadge({ userName, isDark, isCompact }: Props) {
                     marginBottom: 2,
                   }}
                 >
-                  {isTomorrow ? "Amanhã é" : "Está chegando o"}
+                  {isTomorrow ? "Amanhã é" : "Está chegando"}
                 </div>
                 <div
                   style={{

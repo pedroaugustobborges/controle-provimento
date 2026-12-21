@@ -104,20 +104,11 @@ function playAnoNovo(ac: AudioContext) {
   });
 }
 
-/** 🎭 Carnaval — samba kick + snare + shaker rhythm */
-function playCarnaval(ac: AudioContext) {
-  const t = ac.currentTime;
-  const kicks  = [0, 0.25, 0.5, 0.75];
-  const snares = [0.125, 0.375, 0.625];
-  kicks.forEach(dt => {
-    tone(ac, 80, t + dt, 0.14, 'sine', 0.50, 0.001, 0.10);
-    tone(ac, 55, t + dt, 0.14, 'sine', 0.25, 0.001, 0.10);
-  });
-  snares.forEach(dt => noise(ac, t + dt, 0.07, 0.28));
-  // Hi-hat / shaker eighths
-  Array.from({ length: 12 }, (_, i) => i * 0.0625).forEach(dt => {
-    tone(ac, 2200 + Math.random() * 400, t + dt, 0.04, 'triangle', 0.07, 0.001, 0.03);
-  });
+/** 🎭 Carnaval — samba.mp3 (Taj Mahal — Jorge Ben Jor) */
+function playCarnaval(_ac: AudioContext) {
+  const a = new Audio('/samba.mp3');
+  a.volume = 0.5;
+  a.play().catch(() => { /* autoplay blocked — fail silently */ });
 }
 
 /** 🐣 Páscoa — soft harmonious C-major chord with lingering bell */

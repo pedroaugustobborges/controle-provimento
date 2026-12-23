@@ -32,6 +32,7 @@ const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage"));
 const ChangePasswordPage = lazy(() => import("@/pages/ChangePasswordPage"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const GestaoEstrategicaPage = lazy(() => import("@/pages/PortalRHPage"));
+const AniversarioPage = lazy(() => import("@/pages/AniversarioPage"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -183,6 +184,7 @@ const App = () => (
               
               <Route path="/validacao-editais" element={<ValidacaoEditaisPage />} />
               <Route path="/gestor" element={<AdministracaoPage />} />
+              <Route path="/aniversarios" element={<AniversarioPage />} />
               <Route path="/alertas-tarefas" element={<AlertasTarefasPage />} />
               <Route path="/mensagens" element={<MensagensPage />} />
               <Route path="/editais" element={<EditaisPage />} />

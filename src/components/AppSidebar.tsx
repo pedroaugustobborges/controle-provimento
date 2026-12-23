@@ -15,6 +15,7 @@ import {
   LogOut,
   Circle,
   ExternalLink,
+  Cake,
 } from "lucide-react";
 
 import logoAgir from "@/assets/logo-agir.png";
@@ -184,6 +185,12 @@ export function AppSidebar() {
           url: "/gestor",
           icon: Settings,
           visible: getPermissions("administracao").canRead,
+        },
+        {
+          title: "Aniversários",
+          url: "/aniversarios",
+          icon: Cake,
+          visible: hasFullAccess,
         },
         {
           title: "Gestão Estratégica",

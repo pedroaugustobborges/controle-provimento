@@ -86,6 +86,7 @@ export interface User {
   ultimo_acesso?: string;
   created_at?: string;
   updated_at?: string;
+  aniversario?: string | null; // MM-DD format
 }
 
 export interface AuditLog {

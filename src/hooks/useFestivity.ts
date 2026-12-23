@@ -294,3 +294,36 @@ export function getActiveFestivity(
 
   return null;
 }
+
+/**
+ * Returns a birthday FestivityConfig if today exactly matches the user's
+ * aniversario (MM-DD format). Only active on the exact day — no window.
+ */
+export function getBirthdayFestivity(
+  aniversario: string | null | undefined,
+  now: Date = new Date(),
+): FestivityConfig | null {
+  if (!aniversario) return null;
+  const today = midnight(now);
+  const mm = String(today.getMonth() + 1).padStart(2, "0");
+  const dd = String(today.getDate()).padStart(2, "0");
+  if (aniversario !== `${mm}-${dd}`) return null;
+
+  return {
+    key: "aniversario",
+    name: "Aniversário",
+    emoji: "🎂",
+    date: today,
+    primaryColor: "#ec4899",
+    glowColor: "rgba(236,72,153,0.70)",
+    gradientColors:
+      "linear-gradient(135deg, #be185d 0%, #ec4899 40%, #f472b6 70%, #fce7f3 100%)",
+    textOnGradient: "#fff",
+    animClass: "festiv-bounce",
+    message: (n) =>
+      `Feliz Aniversário, ${n}! 🎂 Que este dia seja tão especial quanto você é para toda a equipe. Que o novo ano de vida traga muitas alegrias, conquistas e realizações!`,
+    subtitle: "Parabéns pra você!",
+    decorEmojis: ["🎁", "🎈", "🥳", "🎊", "💐", "🎉"],
+    daysLeft: 0,
+  };
+}

@@ -4,7 +4,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { getActiveFestivity, FestivityConfig } from "@/hooks/useFestivity";
+import { getActiveFestivity, getBirthdayFestivity, FestivityConfig } from "@/hooks/useFestivity";
 import { playFestivitySound } from "@/lib/festivitySounds";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -38,15 +38,17 @@ interface Props {
   userName: string;
   isDark: boolean;
   isCompact: boolean;
+  aniversario?: string | null;
 }
 
 /**
  * Renders a small emoji badge overlaid on the bottom-right corner of the avatar.
- * Parent container must have `position: relative`.
+ * Birthday takes priority over all other festivities and is only shown on the
+ * exact day of the user's anniversary. Parent container must have `position: relative`.
  */
-export function FestivityBadge({ userName, isDark, isCompact }: Props) {
+export function FestivityBadge({ userName, isDark, isCompact, aniversario }: Props) {
   const [festivity] = useState<FestivityConfig | null>(() =>
-    getActiveFestivity(),
+    getBirthdayFestivity(aniversario) ?? getActiveFestivity(),
   );
   const [open, setOpen] = useState(false);
 

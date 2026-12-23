@@ -999,6 +999,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     userName={userName}
                     isDark={isDark}
                     isCompact={isCompact}
+                    aniversario={currentUser?.aniversario}
                   />
                 </div>
               </div>

@@ -327,6 +327,32 @@ function playOlimpiadas(_ac: AudioContext) {
   a.play().catch(() => { /* autoplay blocked — fail silently */ });
 }
 
+/** 🎂 Aniversário — opening bars of "Parabéns pra você" */
+function playAniversario(ac: AudioContext) {
+  const t = ac.currentTime;
+  // "Pa-ra-béns pra vo-cê | na-ta-da de-se-ja-da"
+  // Notes: G4 G4 A4 G4 C5 B4 | G4 G4 A4 G4 D5 C5
+  const G4 = 392, A4 = 440, B4 = 494, C5 = 523, D5 = 587;
+  const notes: [number, number, number][] = [
+    [G4, 0.00, 0.20],
+    [G4, 0.22, 0.20],
+    [A4, 0.44, 0.38],
+    [G4, 0.86, 0.38],
+    [C5, 1.28, 0.38],
+    [B4, 1.70, 0.60],
+    [G4, 2.42, 0.20],
+    [G4, 2.64, 0.20],
+    [A4, 2.86, 0.38],
+    [G4, 3.28, 0.38],
+    [D5, 3.70, 0.38],
+    [C5, 4.12, 0.72],
+  ];
+  notes.forEach(([freq, dt, dur]) => {
+    tone(ac, freq,        t + dt, dur, 'triangle', 0.20, 0.01, dur * 0.40);
+    tone(ac, freq * 2,   t + dt, dur, 'sine',     0.05, 0.01, dur * 0.35);
+  });
+}
+
 // ── Public API ───────────────────────────────────────────────────────────────
 
 const SOUND_MAP: Record<string, (ac: AudioContext) => void> = {
@@ -340,6 +366,7 @@ const SOUND_MAP: Record<string, (ac: AudioContext) => void> = {
   conscienciaNegra: playConscienciaNegra,
   copa2027:         playCopa,
   olimpiadas2028:   playOlimpiadas,
+  aniversario:      playAniversario,
 };
 
 export function playFestivitySound(key: string): void {

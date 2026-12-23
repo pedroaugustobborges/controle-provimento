@@ -492,6 +492,7 @@ export const useAdminStore = create<AdminState>((set, get) => ({
                 permissoes_modulo: row.permissoes_modulo || {},
                 acesso_portal_unidade: row.acesso_portal_unidade || false,
                 regiao_suporte: row.regiao_suporte || '',
+                aniversario: row.aniversario ?? null,
               };
               if (exists) {
                 const updatedUsers = s.users.map((u) => u.id === mapped.id ? mapped : u);

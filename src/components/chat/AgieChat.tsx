@@ -444,7 +444,7 @@ export const AgieChat = memo(() => {
                             <span className="text-[10px] text-slate-400">22/05/2024</span>
                           </div>
                           <h4 className="font-bold text-slate-800 text-sm">Filtros Avançados</h4>
-                          <p className="text-xs text-slate-500 leading-relaxed">Melhoramos o desempenho da busca no Banco de Talentos.</p>
+                          <p className="text-xs text-slate-500 leading-relaxed">Melhoramos o desempenho da busca no Cadastro Reserva.</p>
                         </div>
                       </div>
                     </div>

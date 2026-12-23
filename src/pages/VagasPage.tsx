@@ -2303,7 +2303,7 @@ export default function VagasPage() {
                                     variant="ghost"
                                     size="icon"
                                     className="relative h-8 w-8 rounded-full text-teal-500 hover:text-teal-600 hover:bg-teal-50/80 transition-all duration-300 hover:scale-110 active:scale-95"
-                                    title={`${possibleCount} candidato${possibleCount !== 1 ? "s" : ""} com perfil similar no Banco de Talentos`}
+                                    title={`${possibleCount} candidato${possibleCount !== 1 ? "s" : ""} com perfil similar no Cadastro Reserva`}
                                     onClick={() => navigate(`/vagas/${v.id}?tab=banco`)}
                                   >
                                     <Radar className="h-4 w-4" />
@@ -2319,10 +2319,10 @@ export default function VagasPage() {
                                   variant="ghost"
                                   size="icon"
                                   className="h-8 w-8 text-slate-300 hover:bg-slate-50"
-                                  title="Nenhum candidato encontrado no Banco de Talentos"
+                                  title="Nenhum candidato encontrado no Cadastro Reserva"
                                   onClick={() =>
                                     toast.error(
-                                      `Nenhum candidato encontrado no Banco de Talentos para ${v.cargo}, unidade ${v.unidade}`,
+                                      `Nenhum candidato encontrado no Cadastro Reserva para ${v.cargo}, unidade ${v.unidade}`,
                                     )
                                   }
                                 >

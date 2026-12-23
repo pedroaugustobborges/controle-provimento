@@ -853,7 +853,7 @@ export const useVagasStore = create<VagasState>()(
           
           if (error) {
             console.error('addBanco persist error:', error, 'payload:', payload);
-            toast.error(`Falha ao salvar banco de talentos: ${error.message}`);
+            toast.error(`Falha ao salvar cadastro reserva: ${error.message}`);
             set((s) => ({ bancos: s.bancos.filter(b => b.id !== tempId) }));
             return;
           }
@@ -862,7 +862,7 @@ export const useVagasStore = create<VagasState>()(
           set((s) => ({ bancos: s.bancos.map(b => b.id === tempId ? mapDbBanco(data) : b) }));
         } catch (e: any) {
           console.error('addBanco exception:', e);
-          toast.error(`Erro ao salvar banco de talentos: ${e?.message || 'desconhecido'}`);
+          toast.error(`Erro ao salvar cadastro reserva: ${e?.message || 'desconhecido'}`);
           set((s) => ({ bancos: s.bancos.filter(b => b.id !== tempId) }));
         }
       },

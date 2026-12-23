@@ -790,7 +790,7 @@ export function ConvocacaoDialog({
                   </Label>
                   <Input
                     id="tipo_convocacao"
-                    value="Convocação do Banco de Talentos"
+                    value="Convocação do Cadastro Reserva"
                     readOnly
                     className="bg-slate-100 text-slate-500 cursor-not-allowed"
                   />
@@ -943,7 +943,7 @@ export function ConvocacaoDialog({
                 />
                 <InfoField
                   label="Template Tatodesk"
-                  value="Convocação do Banco de Talentos"
+                  value="Convocação do Cadastro Reserva"
                 />
                 <InfoField label="Nº EDOC" value={formData.edoc || "—"} />
               </div>
@@ -991,7 +991,7 @@ export function ConvocacaoDialog({
                   <p className="text-[11px] text-slate-500 mt-0.5">
                     Será enviada uma mensagem ao candidato no número{" "}
                     <strong>{telefone}</strong> via template{" "}
-                    <em>Convocação do Banco de Talentos</em>.
+                    <em>Convocação do Cadastro Reserva</em>.
                   </p>
                 ) : (
                   <p className="text-[11px] text-slate-400 mt-0.5">

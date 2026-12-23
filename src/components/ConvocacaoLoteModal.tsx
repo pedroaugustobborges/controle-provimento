@@ -720,7 +720,7 @@ export function ConvocacaoLoteModal({
                   {/* Template (read-only) */}
                   <div className="space-y-2">
                     <Label>Template Tatodesk</Label>
-                    <Input value="Convocação do Banco de Talentos" readOnly className="bg-slate-100 text-slate-500 cursor-not-allowed" />
+                    <Input value="Convocação do Cadastro Reserva" readOnly className="bg-slate-100 text-slate-500 cursor-not-allowed" />
                   </div>
 
                   {/* EDOC */}
@@ -774,7 +774,7 @@ export function ConvocacaoLoteModal({
                   <InfoField label="Horário (Brasília)"  value={formData.horario} />
                   <InfoField label="Tipo de Atendimento" value={tipoLabel} />
                   <InfoField label="Unidade Alternativa" value={formData.unidade_alternativa || "—"} />
-                  <InfoField label="Template Tatodesk"   value="Convocação do Banco de Talentos" />
+                  <InfoField label="Template Tatodesk"   value="Convocação do Cadastro Reserva" />
                   <InfoField label="Nº EDOC"             value={formData.edoc || "—"} />
                 </div>
                 {formData.observacoes && (
@@ -832,7 +832,7 @@ export function ConvocacaoLoteModal({
                   {candidatesWithPhone.length > 0 ? (
                     <p className="text-[11px] text-slate-500">
                       Será enviada uma mensagem via template{" "}
-                      <em>Convocação do Banco de Talentos</em> para{" "}
+                      <em>Convocação do Cadastro Reserva</em> para{" "}
                       <strong>{candidatesWithPhone.length}</strong> candidato(s) com telefone cadastrado.
                       {candidatesWithoutPhone.length > 0 && (
                         <span className="text-amber-600 font-semibold">

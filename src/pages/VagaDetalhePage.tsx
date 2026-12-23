@@ -1210,7 +1210,7 @@ export default function VagaDetalhePage() {
         link: `/vagas/${vaga.id}`,
       });
 
-      toast.info("Banco de Talentos criado e tarefas atribuídas à assistência");
+      toast.info("Cadastro Reserva criado e tarefas atribuídas à assistência");
     }
 
     await updateVagaAsync(vaga.id, updateData);
@@ -2306,7 +2306,7 @@ export default function VagaDetalhePage() {
             value="banco"
             className="data-[state=active]:bg-white data-[state=active]:text-primary font-bold px-6"
           >
-            Banco de Talentos
+            Cadastro Reserva
           </TabsTrigger>
           <TabsTrigger
             value="convocacoes"
@@ -4135,7 +4135,7 @@ export default function VagaDetalhePage() {
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-primary">
               <Building2 className="h-5 w-5" />
-              Criar Banco de Talentos?
+              Criar Cadastro Reserva?
             </AlertDialogTitle>
             <AlertDialogDescription>
               A vaga está sendo encerrada. Deseja criar um novo Banco de
@@ -4174,7 +4174,7 @@ export default function VagaDetalhePage() {
               Confirmar Convocação Operacional
             </DialogTitle>
             <DialogDescription>
-              O sistema identificou um banco de talentos compatível para esta
+              O sistema identificou um cadastro reserva compatível para esta
               vaga.
             </DialogDescription>
           </DialogHeader>
@@ -5032,7 +5032,7 @@ function AproveitamentoBancoTab({ vaga }: { vaga: any }) {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h3 className="text-sm font-bold text-slate-700">
-            Banco de Talentos — Processos Seletivos Compatíveis
+            Cadastro Reserva — Processos Seletivos Compatíveis
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
             Agrupados por processo seletivo, ordenados por similaridade com{" "}
@@ -5069,7 +5069,7 @@ function AproveitamentoBancoTab({ vaga }: { vaga: any }) {
               </p>
               <p className="text-xs text-amber-600 mt-1">
                 Não foi encontrada correspondência automática com os cargos do
-                banco de talentos.
+                cadastro reserva.
               </p>
             </div>
           </CardContent>

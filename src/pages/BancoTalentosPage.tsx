@@ -670,10 +670,10 @@ export default function BancoTalentosPage() {
       // Remove all candidatos from local store
       candidatoIds.forEach((id) => deleteBanco(id));
 
-      toast.success("Banco de talentos excluído com sucesso.");
+      toast.success("Cadastro Reserva excluído com sucesso.");
     } catch (err: any) {
       console.error("[handleDelete] error:", err);
-      toast.error(`Erro ao excluir banco de talentos: ${err?.message || "desconhecido"}`);
+      toast.error(`Erro ao excluir cadastro reserva: ${err?.message || "desconhecido"}`);
     } finally {
       setIsDeleteDialogOpen(false);
       setBancoParaExcluir(null);
@@ -1359,7 +1359,7 @@ export default function BancoTalentosPage() {
           usuario_email: currentUser.email,
           perfil: currentUser.perfil,
           acao: "Prorrogação de banco",
-          modulo: "Banco de Talentos",
+          modulo: "Cadastro Reserva",
           registro_afetado: banco.id,
           valor_anterior: JSON.stringify({
             status: banco.status,
@@ -1531,7 +1531,7 @@ export default function BancoTalentosPage() {
       style={isDark ? { background: "linear-gradient(150deg, #07091d 0%, #0d1630 50%, #080c1e 100%)", minHeight: "100%", padding: "1px 0" } : undefined}
     >
       <PageHeader
-        title="Banco de Talentos"
+        title="Cadastro Reserva"
         darkMode={isDark}
         actions={
           <>
@@ -1582,7 +1582,7 @@ export default function BancoTalentosPage() {
         <DialogContent className="max-w-xl">
           <DialogHeader className="pb-1">
             <DialogTitle className="text-lg font-bold flex items-center gap-2">
-              <FileUp className="h-4 w-4 text-primary" /> Importar Banco de Talentos
+              <FileUp className="h-4 w-4 text-primary" /> Importar Cadastro Reserva
             </DialogTitle>
           </DialogHeader>
 
@@ -2407,7 +2407,7 @@ export default function BancoTalentosPage() {
                           colSpan={9}
                           className="h-40 text-center text-slate-400 font-medium italic"
                         >
-                          Nenhum banco de talentos encontrado para os filtros
+                          Nenhum cadastro reserva encontrado para os filtros
                           aplicados.
                         </TableCell>
                       </TableRow>
@@ -3630,7 +3630,7 @@ export default function BancoTalentosPage() {
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-destructive">
               <AlertCircle className="h-5 w-5" />
-              Excluir banco de talentos?
+              Excluir cadastro reserva?
             </AlertDialogTitle>
             <AlertDialogDescription>
               Essa ação não pode ser desfeita. O registro será removido

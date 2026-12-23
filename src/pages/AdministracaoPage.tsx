@@ -226,7 +226,7 @@ const MODULOS_SISTEMA = [
   { id: "vagas", label: "Vagas (Painel Principal)" },
   { id: "publicacao", label: "Publicação de Edital" },
   { id: "validacao", label: "Validação de Edital" },
-  { id: "banco", label: "Banco de Talentos" },
+  { id: "banco", label: "Cadastro Reserva" },
   { id: "convocacoes", label: "Convocações" },
   { id: "alertas", label: "Alertas e Tarefas" },
   { id: "validacao_convocacoes", label: "Validar Convocações" },
@@ -2131,7 +2131,7 @@ export default function AdministracaoPage() {
                 <div>
                   <h4 className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2">
                     <span className="inline-block w-1.5 h-1.5 rounded-full bg-teal-500" />
-                    Banco de Talentos
+                    Cadastro Reserva
                   </h4>
                   <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
                     Selecione as unidades do banco de candidatos que este
@@ -2865,7 +2865,7 @@ export default function AdministracaoPage() {
                       <div>
                         <h4 className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2">
                           <span className="inline-block w-1.5 h-1.5 rounded-full bg-teal-500" />
-                          Banco de Talentos
+                          Cadastro Reserva
                         </h4>
                         <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
                           Selecione as unidades do banco de candidatos que este

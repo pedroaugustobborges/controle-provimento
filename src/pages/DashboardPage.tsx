@@ -920,7 +920,7 @@ export default function DashboardPage() {
           id: `banco-${b.id}`,
           type: "banco" as const,
           reference: b.numero_edital || b.numero_processo || "BANCO",
-          title: b.cargo || b.nome || "Banco de talentos",
+          title: b.cargo || b.nome || "Cadastro Reserva",
           unit: normalizeUnitName(b.unidade),
           badge: isExpired ? "Vencido" : "Prorrogado",
           sortValue: isExpired ? 1000 : 500,
@@ -3182,7 +3182,7 @@ export default function DashboardPage() {
                           `${value} ${unitChartSource === "vagas" ? "vagas" : "candidatos"}`,
                           unitChartSource === "vagas"
                             ? "Vagas"
-                            : "Banco de Talentos",
+                            : "Cadastro Reserva",
                         ]}
                       />
                       {unitChartSource === "vagas" ? (
@@ -3215,7 +3215,7 @@ export default function DashboardPage() {
                         <Bar
                           key="bar-banco"
                           dataKey="bancosDisponiveis"
-                          name="Banco de Talentos"
+                          name="Cadastro Reserva"
                           radius={[0, 4, 4, 0]}
                           barSize={12}
                         >

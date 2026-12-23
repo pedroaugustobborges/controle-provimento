@@ -161,7 +161,7 @@ export function ImportStagedDialog({ open, onOpenChange, type: initialType }: Im
         if (matched) {
           defaultSheet = matched;
         } else {
-          toast.error('O arquivo de Banco de Talentos deve conter uma aba chamada "BANCO_GERAL".');
+          toast.error('O arquivo de Cadastro Reserva deve conter uma aba chamada "BANCO_GERAL".');
         }
       } else {
         const matched = sheetNames.find(name => String(name || '').toUpperCase() === 'VAGAS_GERAL') ||
@@ -332,8 +332,7 @@ export function ImportStagedDialog({ open, onOpenChange, type: initialType }: Im
                     <Users className="h-10 w-10 text-blue-600" />
                   </div>
                   <div className="text-center">
-                    <span className="block font-black text-slate-800 text-lg">Banco de Talentos</span>
-                    <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">Cadastro Reserva</span>
+                    <span className="block font-black text-slate-800 text-lg">Cadastro Reserva</span>
                   </div>
                 </button>
 
@@ -367,7 +366,7 @@ export function ImportStagedDialog({ open, onOpenChange, type: initialType }: Im
               <div className="mt-8 flex items-center gap-3 px-4 py-2 bg-slate-100 rounded-full">
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Tipo Selecionado:</span>
                 <Badge className={cn("font-black", importType === 'vagas' ? "bg-indigo-600" : "bg-blue-600")}>
-                  {importType === 'vagas' ? 'Vagas' : 'Banco de Talentos'}
+                  {importType === 'vagas' ? 'Vagas' : 'Cadastro Reserva'}
                 </Badge>
                 <Button variant="ghost" className="h-6 w-6 p-0 rounded-full hover:bg-slate-200" onClick={(e) => { e.stopPropagation(); setStep('type-selection'); }}>
                   <X className="h-3 w-3" />

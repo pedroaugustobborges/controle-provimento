@@ -105,7 +105,7 @@ export function AppSidebar() {
         visible: getPermissions("vagas").canRead,
       },
       {
-        title: "Banco de Talentos",
+        title: "Cadastro Reserva",
         url: "/banco-talentos",
         icon: BookUser,
         visible: getPermissions("banco").canRead,

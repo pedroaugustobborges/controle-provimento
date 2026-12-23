@@ -9,7 +9,7 @@ import {
   MoreVertical, Eye, Edit, Trash2, X, Clock, Lock,
   Send, UserX, TrendingUp, CheckCircle2,
   XCircle, Users, UserMinus, ShieldOff, Video,
-  CalendarDays, Ban,
+  CalendarDays, Ban, ChevronDown,
 } from 'lucide-react';
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -36,7 +36,89 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
 import { PageSkeleton } from '@/components/PageSkeleton';
+import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
+
+// ── Multi-select filter popover (mirrors VagasPage design) ───────────────────
+function MultiSelectFilter({
+  placeholder,
+  options,
+  selected,
+  onChange,
+  width = 'w-[180px]',
+  icon,
+}: {
+  placeholder: string;
+  options: { value: string; label?: string }[];
+  selected: string[];
+  onChange: (next: string[]) => void;
+  width?: string;
+  icon?: JSX.Element;
+}) {
+  const toggle = (value: string) =>
+    onChange(
+      selected.includes(value)
+        ? selected.filter((v) => v !== value)
+        : [...selected, value],
+    );
+
+  const label =
+    selected.length === 0
+      ? placeholder
+      : selected.length === 1
+        ? selected[0]
+        : `${selected.length} selecionados`;
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          className={`${width} bg-white justify-between h-10 text-xs font-bold text-slate-600 px-3 border-slate-200`}
+        >
+          <span className="flex items-center gap-2 truncate min-w-0">
+            {icon}
+            <span className={`truncate ${selected.length > 0 ? 'text-slate-800 font-medium' : 'text-slate-400'}`}>
+              {label}
+            </span>
+          </span>
+          {selected.length > 0 ? (
+            <span className="ml-1 shrink-0 flex items-center justify-center h-4 w-4 rounded-full bg-primary text-white text-[9px] font-bold">
+              {selected.length}
+            </span>
+          ) : (
+            <ChevronDown className="h-3 w-3 text-slate-400 ml-1 shrink-0" />
+          )}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="p-2 w-[230px]" align="start">
+        {selected.length > 0 && (
+          <button
+            className="w-full text-left text-[11px] text-slate-400 hover:text-slate-600 px-2 py-1 mb-1 rounded flex items-center gap-1"
+            onClick={() => onChange([])}
+          >
+            <X className="h-3 w-3" /> Limpar seleção
+          </button>
+        )}
+        <div className="space-y-0.5 max-h-64 overflow-y-auto">
+          {options.map((opt) => (
+            <label
+              key={opt.value}
+              className="flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-slate-50 cursor-pointer text-xs text-slate-700"
+            >
+              <Checkbox
+                checked={selected.includes(opt.value)}
+                onCheckedChange={() => toggle(opt.value)}
+                className="h-3.5 w-3.5 shrink-0"
+              />
+              {opt.label ?? opt.value}
+            </label>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
 
 // ── Status configuration ──────────────────────────────────────────────────────
 const STATUS_CONFIG: Record<string, { label: string; bar: string; badge: string; dot: string }> = {
@@ -652,7 +734,8 @@ export default function ConvocacoesPage() {
   const [reenvioInitialData, setReenvioInitialData] = useState<(Partial<Convocacao> & { telefone?: string; numero_processo_seletivo?: string }) | null>(null);
 
   const [search, setSearch] = useState('');
-  const [selectedUnidade, setSelectedUnidade] = useState('all');
+  const [filterCidades, setFilterCidades] = useState<string[]>([]);
+  const [filterUnidades, setFilterUnidades] = useState<string[]>([]);
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [dateRange, setDateRange] = useState<{ from: Date | undefined; to: Date | undefined }>({
@@ -669,7 +752,7 @@ export default function ConvocacoesPage() {
   // Reset list pagination when filters change
   useEffect(() => {
     setListPage(1);
-  }, [search, statusFilter, dateRange, selectedUnidade]);
+  }, [search, statusFilter, dateRange, filterCidades, filterUnidades]);
 
   useEffect(() => {
     const tab = searchParams.get('tab');
@@ -693,19 +776,21 @@ export default function ConvocacoesPage() {
   const unidades = useMemo(() => Object.keys(BASES_CONVOCACAO).sort(), []);
 
   const matchesUnidadeFilter = (unidade: string) => {
-    if (selectedUnidade === 'all') return true;
+    if (filterCidades.length === 0) return true;
     const norm = unidade?.toUpperCase().trim() || '';
-    if (selectedUnidade.toUpperCase() === 'VITÓRIA') {
-      return UNIDADES_VITORIA.some(u => u.toUpperCase() === norm) ||
-        norm.includes('VITÓRIA') || norm.includes('VITORIA');
-    }
-    const unidadesNaBase = BASES_CONVOCACAO[selectedUnidade];
-    if (unidadesNaBase) {
-      return unidadesNaBase.some(u => u.toUpperCase() === norm) ||
-        getBaseForUnidade(unidade) === selectedUnidade;
-    }
-    const normFilter = selectedUnidade.toUpperCase().trim();
-    return norm.includes(normFilter) || normFilter.includes(norm);
+    return filterCidades.some(cidade => {
+      if (cidade.toUpperCase() === 'VITÓRIA') {
+        return UNIDADES_VITORIA.some(u => u.toUpperCase() === norm) ||
+          norm.includes('VITÓRIA') || norm.includes('VITORIA');
+      }
+      const unidadesNaBase = BASES_CONVOCACAO[cidade];
+      if (unidadesNaBase) {
+        return unidadesNaBase.some(u => u.toUpperCase() === norm) ||
+          getBaseForUnidade(unidade) === cidade;
+      }
+      const normFilter = cidade.toUpperCase().trim();
+      return norm.includes(normFilter) || normFilter.includes(norm);
+    });
   };
 
   // ── Accessible convocações (region/unit access) ────────────────────────────
@@ -718,9 +803,23 @@ export default function ConvocacoesPage() {
     );
   }, [convocacoes, currentUser, selectedRegion, globalUnit]);
 
+  // ── Specific unit options (from actual data) ──────────────────────────────
+  const unidadesEspecificas = useMemo(() => {
+    return [...new Set(
+      accessibleConvocacoes.map(c => c.unidade?.trim()).filter(Boolean) as string[]
+    )].sort();
+  }, [accessibleConvocacoes]);
+
+  const matchesUnidadeEspecificaFilter = (unidade: string) => {
+    if (filterUnidades.length === 0) return true;
+    return filterUnidades.includes(unidade?.trim() || '');
+  };
+
   // ── Stats (unfiltered by date, uses unit filter) ───────────────────────────
   const stats = useMemo(() => {
-    const base = accessibleConvocacoes.filter(c => matchesUnidadeFilter(c.unidade));
+    const base = accessibleConvocacoes.filter(c =>
+      matchesUnidadeFilter(c.unidade) && matchesUnidadeEspecificaFilter(c.unidade),
+    );
     const today = format(new Date(), 'yyyy-MM-dd');
     return {
       hoje: base.filter(c => c.data_convocacao === today).length,
@@ -730,7 +829,7 @@ export default function ConvocacoesPage() {
         ['recusa_plantao', 'recusa_unidade', 'recusa_horario', 'desistiu', 'faltou'].includes(c.status),
       ).length,
     };
-  }, [accessibleConvocacoes, selectedUnidade]);
+  }, [accessibleConvocacoes, filterCidades, filterUnidades]);
 
   // ── Reenvios map: parentId → sorted reenvio convocações (from all accessible) ─
   const reenviosByParent = useMemo(() => {
@@ -758,6 +857,7 @@ export default function ConvocacoesPage() {
         if (!c.data_convocacao) return false;
         if (view !== 'diaria' && !c.horario) return false;
         if (!matchesUnidadeFilter(c.unidade)) return false;
+        if (!matchesUnidadeEspecificaFilter(c.unidade)) return false;
 
         if (view === 'diaria') {
           return c.data_convocacao === format(selectedDate, 'yyyy-MM-dd');
@@ -793,7 +893,7 @@ export default function ConvocacoesPage() {
         if (dateDiff !== 0) return dateDiff;
         return (a.horario || '').localeCompare(b.horario || '');
       });
-  }, [accessibleConvocacoes, selectedUnidade, view, selectedDate, search, dateRange, statusFilter]);
+  }, [accessibleConvocacoes, filterCidades, filterUnidades, view, selectedDate, search, dateRange, statusFilter]);
 
   // ── Handlers ───────────────────────────────────────────────────────────────
   const handleNewConvocacao = (vaga?: any) => {
@@ -996,17 +1096,25 @@ export default function ConvocacoesPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* City filter */}
+          <MultiSelectFilter
+            placeholder="Todas cidades"
+            options={unidades.map((u) => ({ value: u }))}
+            selected={filterCidades}
+            onChange={setFilterCidades}
+            width="w-[180px]"
+            icon={<Building2 className="h-3.5 w-3.5 text-slate-400 shrink-0" />}
+          />
+
           {/* Unit filter */}
-          <Select value={selectedUnidade} onValueChange={setSelectedUnidade}>
-            <SelectTrigger className="h-10 w-[180px] bg-white border-slate-200 text-xs font-bold text-slate-600">
-              <Building2 className="h-3.5 w-3.5 mr-2 text-slate-400" />
-              <SelectValue placeholder="Filtrar Unidade" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todas as Unidades</SelectItem>
-              {unidades.map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <MultiSelectFilter
+            placeholder="Todas unidades"
+            options={unidadesEspecificas.map((u) => ({ value: u }))}
+            selected={filterUnidades}
+            onChange={setFilterUnidades}
+            width="w-[180px]"
+            icon={<Building2 className="h-3.5 w-3.5 text-slate-400 shrink-0" />}
+          />
 
           {/* Date control */}
           {view === 'diaria' ? (

@@ -58,6 +58,7 @@ import {
   Crown,
   Accessibility,
   UserRound,
+  Cake,
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { PageSkeleton } from "@/components/PageSkeleton";
@@ -159,6 +160,25 @@ const resolveShortUnitName = (vagaUnidade: string): string => {
     vagaUnidade
   );
 };
+
+const MESES = [
+  { value: "01", label: "Janeiro" },
+  { value: "02", label: "Fevereiro" },
+  { value: "03", label: "Março" },
+  { value: "04", label: "Abril" },
+  { value: "05", label: "Maio" },
+  { value: "06", label: "Junho" },
+  { value: "07", label: "Julho" },
+  { value: "08", label: "Agosto" },
+  { value: "09", label: "Setembro" },
+  { value: "10", label: "Outubro" },
+  { value: "11", label: "Novembro" },
+  { value: "12", label: "Dezembro" },
+];
+
+const DIAS = Array.from({ length: 31 }, (_, i) =>
+  String(i + 1).padStart(2, "0"),
+);
 
 const BANCO_TALENTOS_UNIDADES = [
   "Goiânia - GO",
@@ -510,6 +530,7 @@ export default function AdministracaoPage() {
     unidades_responsavel: [] as string[],
     unidades_banco_talentos: [] as string[],
     especificidades_acesso: ["Liderança", "PCD", "Comum", "TEIA"] as string[],
+    aniversario: "",
   });
 
   useEffect(() => {
@@ -553,6 +574,7 @@ export default function AdministracaoPage() {
       unidades_responsavel: [] as string[],
       unidades_banco_talentos: [] as string[],
       especificidades_acesso: ["Liderança", "PCD", "Comum", "TEIA"] as string[],
+      aniversario: "",
     });
   };
 
@@ -814,6 +836,7 @@ export default function AdministracaoPage() {
         unidades_responsavel: newUnidadesResponsavel,
         unidades_banco_talentos: editingUser.unidades_banco_talentos || [],
         especificidades_acesso: editingUser.especificidades_acesso || [],
+        aniversario: editingUser.aniversario || null,
       } as any);
 
       // Handle analista_responsavel bulk update for Analista profiles (prefix match for full unit names)
@@ -1544,8 +1567,8 @@ export default function AdministracaoPage() {
               </div>
             </div>
 
-            {/* Nome e Email */}
-            <div className="grid grid-cols-2 gap-4">
+            {/* Nome, Email e Aniversário */}
+            <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label className="text-xs font-bold uppercase text-muted-foreground">
                   Nome Completo
@@ -1570,6 +1593,49 @@ export default function AdministracaoPage() {
                     setNewUser((p) => ({ ...p, email: e.target.value }))
                   }
                 />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase text-muted-foreground flex items-center gap-1.5">
+                  <Cake className="h-3 w-3" /> Aniversário
+                </Label>
+                <div className="flex gap-2">
+                  <Select
+                    value={newUser.aniversario ? newUser.aniversario.split("-")[0] : ""}
+                    onValueChange={(mes) => {
+                      const dia = newUser.aniversario ? newUser.aniversario.split("-")[1] : "";
+                      setNewUser((p) => ({ ...p, aniversario: mes && dia ? `${mes}-${dia}` : mes ? `${mes}-` : "" }));
+                    }}
+                  >
+                    <SelectTrigger className="flex-1 min-w-0">
+                      <SelectValue placeholder="Mês" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {MESES.map((m) => (
+                        <SelectItem key={m.value} value={m.value}>
+                          {m.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select
+                    value={newUser.aniversario && newUser.aniversario.includes("-") && newUser.aniversario.split("-")[1] ? newUser.aniversario.split("-")[1] : ""}
+                    onValueChange={(dia) => {
+                      const mes = newUser.aniversario ? newUser.aniversario.split("-")[0] : "";
+                      setNewUser((p) => ({ ...p, aniversario: mes && dia ? `${mes}-${dia}` : "" }));
+                    }}
+                  >
+                    <SelectTrigger className="w-[70px] shrink-0">
+                      <SelectValue placeholder="Dia" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {DIAS.map((d) => (
+                        <SelectItem key={d} value={d}>
+                          {d}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             </div>
 
@@ -2362,7 +2428,7 @@ export default function AdministracaoPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label className="text-xs font-bold uppercase text-muted-foreground">
                     Nome Completo
@@ -2386,6 +2452,49 @@ export default function AdministracaoPage() {
                     readOnly
                     className="bg-muted/50"
                   />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold uppercase text-muted-foreground flex items-center gap-1.5">
+                    <Cake className="h-3 w-3" /> Aniversário
+                  </Label>
+                  <div className="flex gap-2">
+                    <Select
+                      value={editingUser.aniversario ? editingUser.aniversario.split("-")[0] : ""}
+                      onValueChange={(mes) => {
+                        const dia = editingUser.aniversario ? editingUser.aniversario.split("-")[1] : "";
+                        setEditingUser((p: any) => ({ ...p, aniversario: mes && dia ? `${mes}-${dia}` : mes ? `${mes}-` : "" }));
+                      }}
+                    >
+                      <SelectTrigger className="flex-1 min-w-0">
+                        <SelectValue placeholder="Mês" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {MESES.map((m) => (
+                          <SelectItem key={m.value} value={m.value}>
+                            {m.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Select
+                      value={editingUser.aniversario && editingUser.aniversario.includes("-") && editingUser.aniversario.split("-")[1] ? editingUser.aniversario.split("-")[1] : ""}
+                      onValueChange={(dia) => {
+                        const mes = editingUser.aniversario ? editingUser.aniversario.split("-")[0] : "";
+                        setEditingUser((p: any) => ({ ...p, aniversario: mes && dia ? `${mes}-${dia}` : "" }));
+                      }}
+                    >
+                      <SelectTrigger className="w-[70px] shrink-0">
+                        <SelectValue placeholder="Dia" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DIAS.map((d) => (
+                          <SelectItem key={d} value={d}>
+                            {d}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">

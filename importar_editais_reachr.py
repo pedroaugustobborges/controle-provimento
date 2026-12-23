@@ -1125,9 +1125,33 @@ def process_excel(
         if not nome:
             continue
 
-        nota_av  = _parse_float(_col(record, cols, "Nota da avaliação", "Nota da avaliacao"))
+        # ── nota_avaliacao resolution (3-step fallback) ───────────────────────
+        # 1. Try "Nota da avaliação" (primary column).
+        nota_av_raw = _col(record, cols, "Nota da avaliação", "Nota da avaliacao")
+        nota_av_str = _clean_str(nota_av_raw)
+
+        # 2. If empty or literal "-", fall back to "Nota da avaliacao externa".
+        if nota_av_str is None or nota_av_str.strip() == "-":
+            nota_av_raw = _col(record, cols, "Nota da avaliacao externa")
+            nota_av_str = _clean_str(nota_av_raw)
+            if nota_av_str and nota_av_str.strip() != "-":
+                logger.debug("nota_avaliacao sourced from 'Nota da avaliacao externa' for: %s", nome)
+
+        # 3. Parse — treat "-" as no score.
+        nota_av = (
+            _parse_float(nota_av_raw)
+            if nota_av_str is not None and nota_av_str.strip() != "-"
+            else None
+        )
+
         nota_ent = _parse_float(_col(record, cols, "Nota da Entrevista"))
-        avg_score = ((nota_av or 0.0) + (nota_ent or 0.0)) / 2.0
+
+        # When nota_av is present → mean of both scores.
+        # When nota_av is absent  → use nota_ent alone (no division by 2).
+        if nota_av is not None:
+            avg_score = (nota_av + (nota_ent or 0.0)) / 2.0
+        else:
+            avg_score = nota_ent or 0.0
 
         nascimento    = _parse_date(_col(record, cols, "Nascimento", "Data de Nascimento"))
         cpf           = _pad_cpf(_clean_str(_col(record, cols, "CPF")))

@@ -250,6 +250,7 @@ async function parseExcelCandidates(file: File): Promise<ParsedCandidate[]> {
     telefone: "telefone",
     notadaavaliacao: "nota_avaliacao",
     notadaentrevista: "nota_entrevista",
+    notadaavaliacaoexterna: "nota_avaliacao_externa",
     notadaavaliaoexterna: "nota_avaliacao_externa",
     notadaavaliaaexterna: "nota_avaliacao_externa",
     statusatual: "observacao",
@@ -283,10 +284,14 @@ async function parseExcelCandidates(file: File): Promise<ParsedCandidate[]> {
         }
       }
 
-      // Average only the notes that are actually present (non-null).
-      // If both are missing → 0. If only one is present → use it as-is (no /2).
-      // nota_avaliacao_externa is stored but never used in the average.
-      const presentNotes = [mapped.nota_avaliacao, mapped.nota_entrevista].filter(
+      // nota_avaliacao resolution (3-step):
+      //   1. Use "Nota da avaliação" if present.
+      //   2. If null, fall back to "Nota da avaliacao externa".
+      //   3. If still null, avg uses only nota_entrevista (no /2).
+      const resolvedNotaAv =
+        mapped.nota_avaliacao ?? mapped.nota_avaliacao_externa ?? null;
+
+      const presentNotes = [resolvedNotaAv, mapped.nota_entrevista].filter(
         (n): n is number => n !== null && n !== undefined,
       );
       const media =
@@ -300,7 +305,7 @@ async function parseExcelCandidates(file: File): Promise<ParsedCandidate[]> {
         data_nascimento: mapped.data_nascimento ?? null,
         email: mapped.email ?? null,
         telefone: mapped.telefone ?? null,
-        nota_avaliacao: mapped.nota_avaliacao ?? null,
+        nota_avaliacao: resolvedNotaAv,
         nota_entrevista: mapped.nota_entrevista ?? null,
         nota_avaliacao_externa: mapped.nota_avaliacao_externa ?? null,
         observacao: mapped.observacao ?? null,

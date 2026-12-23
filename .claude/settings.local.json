@@ -6,7 +6,8 @@
       "Bash(node:*)",
       "Bash(find:*)",
       "mcp__ide__getDiagnostics",
-      "Bash(npx tsc:*)"
+      "Bash(npx tsc:*)",
+      "Bash(py -c ':*)"
     ]
   }
 }

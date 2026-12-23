@@ -458,6 +458,39 @@ export class ImportService {
           ? `${currentObservation} | ${importObservation}`
           : importObservation;
       }
+
+      // ── nota_avaliacao resolution + media_final ─────────────────────────────
+      // Parses a string score; treats "", "-", null, NaN → null.
+      const _parseScore = (v: any): number | null => {
+        if (v === null || v === undefined) return null;
+        const s = String(v).trim();
+        if (s === '' || s === '-') return null;
+        const n = parseFloat(s.replace(',', '.'));
+        return isNaN(n) ? null : n;
+      };
+
+      // If nota_avaliacao is empty/"-", fall back to nota_avaliacao_externa.
+      let resolvedNotaAv = _parseScore(data.nota_avaliacao);
+      if (resolvedNotaAv === null) {
+        const notaAvExt = _parseScore(data.nota_avaliacao_externa);
+        if (notaAvExt !== null) {
+          resolvedNotaAv = notaAvExt;
+          data.nota_avaliacao = String(notaAvExt);
+        }
+      }
+
+      const resolvedNotaEnt = _parseScore(data.nota_entrevista);
+
+      // When avaliacao is present → mean of both; when only entrevista → use it alone.
+      if (resolvedNotaAv !== null) {
+        data.media_final = Math.round(
+          ((resolvedNotaAv + (resolvedNotaEnt ?? 0)) / 2) * 10000,
+        ) / 10000;
+      } else if (resolvedNotaEnt !== null) {
+        data.media_final = resolvedNotaEnt;
+      } else {
+        data.media_final = null;
+      }
     }
 
     return data;

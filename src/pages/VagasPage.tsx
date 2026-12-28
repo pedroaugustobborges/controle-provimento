@@ -1172,7 +1172,8 @@ export default function VagasPage() {
         (v.unidade || "").toLowerCase().includes(searchTerm) ||
         (v.analista_responsavel || "").toLowerCase().includes(searchTerm) ||
         (v.nome_requisitante || "").toLowerCase().includes(searchTerm) ||
-        (v.motivo || "").toLowerCase().includes(searchTerm);
+        (v.motivo || "").toLowerCase().includes(searchTerm) ||
+        (v.secao || "").toLowerCase().includes(searchTerm);
 
       // Compute inline — filtered is used for export, so must work for all vagas
       // in canonicalBase, not just the current page (fluxoItemsMap is page-scoped).
@@ -1631,7 +1632,7 @@ export default function VagasPage() {
                     <div className="relative">
                       <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                       <DebouncedSearchInput
-                        placeholder="Buscar cargo, requisição, unidade, requisitante ou motivo..."
+                        placeholder="Buscar cargo, requisição, unidade, seção, requisitante ou motivo..."
                         value={search}
                         onChange={setSearch}
                         className="pl-9 bg-white"

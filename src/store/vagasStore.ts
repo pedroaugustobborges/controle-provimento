@@ -388,7 +388,7 @@ export const useVagasStore = create<VagasState>()(
           if (search?.trim()) {
             const term = search.trim().replace(/'/g, "''"); // escape single quotes
             query = query.or(
-              `cargo.ilike.%${term}%,unidade.ilike.%${term}%,analista_responsavel.ilike.%${term}%,numero_processo_seletivo.ilike.%${term}%`
+              `cargo.ilike.%${term}%,unidade.ilike.%${term}%,analista_responsavel.ilike.%${term}%,numero_processo_seletivo.ilike.%${term}%,secao.ilike.%${term}%`
             );
           }
 

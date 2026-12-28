@@ -196,7 +196,7 @@ export function AppSidebar() {
           title: "Gestão Estratégica",
           url: "/portal-rh",
           icon: Target,
-          visible: (isAdminAnalyst || isManagement || hasFullAccess) && !isGestorUnidade,
+          visible: false,
         },
       ].filter((item) => item.visible),
     [getPermissions, isManagement, hasFullAccess, isAdminAnalyst, isGestorUnidade],

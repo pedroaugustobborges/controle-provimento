@@ -48,40 +48,19 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 
-// ── Tatodesk API ──────────────────────────────────────────────────────────────
-const TATODESK_API_KEY = "04717fac-95e0-45cc-856d-57a67abd8a41";
-const TATODESK_APP_ID = "c36a03c9-2122-4381-975c-b479b4a1da0e";
-const TATODESK_TEMPLATE_ID = "76864409-b6de-4a3e-a2ad-27f97f4f9a0a";
-
+// ── Tatodesk API — routed via Supabase Edge Function to avoid CORS ────────────
 async function sendWhatsappMessage(phone: string, vaga: string): Promise<void> {
-  const digits = phone.replace(/\D/g, "");
-  const fullPhone = digits.startsWith("55") ? digits : `55${digits}`;
-
-  const res = await fetch("https://api.tatodesk.com/dl/v1/whatsapp/messages", {
-    method: "POST",
-    headers: {
-      "TATODESK-API-KEY": TATODESK_API_KEY,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      appID: TATODESK_APP_ID,
-      templateID: TATODESK_TEMPLATE_ID,
-      whatsapp: {
-        type: "template",
-        to: fullPhone,
-        templatePayload: {
-          body: {
-            params: [{ type: "TEXT", text: vaga }],
-          },
-        },
-      },
-    }),
+  const { data, error } = await supabase.functions.invoke("send-whatsapp", {
+    body: { phone, vaga },
   });
 
-  const data = await res.json();
-  if (data?.error) {
-    throw new Error(data.error.message || "Erro ao enviar WhatsApp");
+  if (error) {
+    throw new Error(error.message || "Erro ao enviar WhatsApp");
+  }
+  if (data && !data.ok) {
+    throw new Error(data.error || "Erro ao enviar WhatsApp");
   }
 }
 
@@ -352,6 +331,7 @@ export function ConvocacaoDialog({
   const [step, setStep] = useState<"form" | "confirm">("form");
   const [enviarWhatsapp, setEnviarWhatsapp] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  const [isResending, setIsResending] = useState(false);
 
   // ── Candidate-only display state (not persisted in Convocacao) ────────────
   const [telefone, setTelefone] = useState("");
@@ -550,6 +530,20 @@ export function ConvocacaoDialog({
       onOpenChange(false);
     } finally {
       setIsSending(false);
+    }
+  };
+
+  // ── Resend WhatsApp (edit mode) ───────────────────────────────────────────
+  const handleResendWhatsapp = async () => {
+    if (!telefone) return;
+    setIsResending(true);
+    try {
+      await sendWhatsappMessage(telefone, formData.cargo || "");
+      toast.success("WhatsApp reenviado com sucesso!");
+    } catch (err: any) {
+      toast.error(err?.message || "Erro ao reenviar o WhatsApp.");
+    } finally {
+      setIsResending(false);
     }
   };
 
@@ -1014,6 +1008,39 @@ export function ConvocacaoDialog({
               >
                 Cancelar
               </Button>
+
+              {convocacaoToEdit && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!telefone || isResending}
+                  onClick={handleResendWhatsapp}
+                  className={cn(
+                    "gap-2 font-semibold border transition-colors",
+                    telefone
+                      ? "border-green-300 text-green-700 hover:bg-green-50 hover:border-green-400"
+                      : "border-slate-200 text-slate-400 cursor-not-allowed",
+                  )}
+                  title={
+                    telefone
+                      ? `Reenviar WhatsApp para ${telefone}`
+                      : "Nenhum telefone cadastrado"
+                  }
+                >
+                  {isResending ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Enviando…
+                    </>
+                  ) : (
+                    <>
+                      <MessageSquare className="h-4 w-4" />
+                      Reenviar WhatsApp
+                    </>
+                  )}
+                </Button>
+              )}
+
               <Button
                 type="button"
                 className="px-8 font-bold"

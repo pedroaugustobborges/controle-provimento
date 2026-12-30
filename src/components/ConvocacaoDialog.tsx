@@ -517,6 +517,13 @@ export function ConvocacaoDialog({
         if (enviarWhatsapp && telefone) {
           try {
             await sendWhatsappMessage(telefone, formData.cargo || "");
+            const novoEnvio = {
+              enviado_em: new Date().toISOString(),
+              enviado_por: currentUser?.nome_completo || "Analista",
+            };
+            updateConvocacao(newConvocacao.id, {
+              whatsapp_historico: [novoEnvio],
+            });
             toast.success("WhatsApp enviado com sucesso!");
           } catch (err) {
             toast.warning(
@@ -535,10 +542,18 @@ export function ConvocacaoDialog({
 
   // ── Resend WhatsApp (edit mode) ───────────────────────────────────────────
   const handleResendWhatsapp = async () => {
-    if (!telefone) return;
+    if (!telefone || !convocacaoToEdit) return;
     setIsResending(true);
     try {
       await sendWhatsappMessage(telefone, formData.cargo || "");
+      const novoEnvio = {
+        enviado_em: new Date().toISOString(),
+        enviado_por: currentUser?.nome_completo || "Analista",
+      };
+      const historicoAtual = convocacaoToEdit.whatsapp_historico ?? [];
+      updateConvocacao(convocacaoToEdit.id, {
+        whatsapp_historico: [...historicoAtual, novoEnvio],
+      });
       toast.success("WhatsApp reenviado com sucesso!");
     } catch (err: any) {
       toast.error(err?.message || "Erro ao reenviar o WhatsApp.");

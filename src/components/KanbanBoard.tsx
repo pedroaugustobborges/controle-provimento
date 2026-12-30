@@ -1,10 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { 
-  User, Clock, CheckCircle, MessageSquare, Paperclip, Activity, 
+import {
+  User, Clock, CheckCircle, MessageSquare, Paperclip, Activity,
   MoreHorizontal, Edit, AlertCircle, Phone, XCircle, Info, Trash2
 } from 'lucide-react';
+import { WhatsappHoverBadge } from '@/components/WhatsappHoverBadge';
 import { Button } from '@/components/ui/button';
 import { Convocacao, StatusConvocacao, STATUS_CONVOCACAO_LABELS } from '@/types/vaga';
 import { 
@@ -153,6 +154,9 @@ const SortableKanbanCard = ({ convocacao, onEdit }: KanbanCardProps) => {
               <Badge className="bg-destructive/10 text-destructive border-none text-[9px] font-bold h-4 px-1 uppercase tracking-tighter">
                 1º Lugar
               </Badge>
+            )}
+            {convocacao.whatsapp_historico && convocacao.whatsapp_historico.length > 0 && (
+              <WhatsappHoverBadge historico={convocacao.whatsapp_historico} size="sm" />
             )}
           </div>
         </CardContent>

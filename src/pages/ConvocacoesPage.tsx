@@ -11,6 +11,7 @@ import {
   XCircle, Users, UserMinus, ShieldOff, Video,
   CalendarDays, Ban, ChevronDown,
 } from 'lucide-react';
+import { WhatsappHoverBadge } from '@/components/WhatsappHoverBadge';
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useVagasStore } from '@/store/vagasStore';
@@ -258,6 +259,10 @@ function ConvocacaoCard({
                 </span>
               );
             })()}
+            {/* WhatsApp badge */}
+            {c.whatsapp_historico && c.whatsapp_historico.length > 0 && (
+              <WhatsappHoverBadge historico={c.whatsapp_historico} size="md" />
+            )}
             {/* Date + time */}
             <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
               <CalendarIcon className="h-3 w-3" />

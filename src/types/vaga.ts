@@ -404,6 +404,7 @@ export interface Convocacao {
   tipo_atendimento?: TipoAtendimento;
   link_teams?: string;
   reenvio_de?: string; // ID of the original convocação this is a re-send of
+  whatsapp_historico?: { enviado_em: string; enviado_por: string }[]; // Full send history
 }
 
 export interface Tarefa {

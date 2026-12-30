@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Clock, Lock, User, Video, Edit, Calendar, Users, MapPin, Briefcase, MessageSquare, Trash2, CheckCircle2, XCircle, UserMinus, ShieldOff } from 'lucide-react';
+import { WhatsappHoverBadge } from '@/components/WhatsappHoverBadge';
 import { Convocacao, BloqueioHorario } from '@/types/vaga';
 import { formatDate } from '@/lib/vagaUtils';
 import { useVagasStore } from '@/store/vagasStore';
@@ -232,6 +233,9 @@ function ConvocacaoRow({ conv, onEdit, onDevolutiva }: { conv: Convocacao; onEdi
               </div>
             </PopoverContent>
           </Popover>
+        )}
+        {conv.whatsapp_historico && conv.whatsapp_historico.length > 0 && (
+          <WhatsappHoverBadge historico={conv.whatsapp_historico} size="md" />
         )}
       </div>
       <div className="flex gap-1 shrink-0">

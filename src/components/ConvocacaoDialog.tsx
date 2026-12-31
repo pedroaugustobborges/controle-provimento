@@ -46,6 +46,8 @@ import {
   Loader2,
   Lock,
   AlertTriangle,
+  X,
+  Link2Off,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -332,6 +334,7 @@ export function ConvocacaoDialog({
   const [enviarWhatsapp, setEnviarWhatsapp] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [isResending, setIsResending] = useState(false);
+  const [showRequisicaoWarning, setShowRequisicaoWarning] = useState(false);
 
   // ── Candidate-only display state (not persisted in Convocacao) ────────────
   const [telefone, setTelefone] = useState("");
@@ -358,6 +361,7 @@ export function ConvocacaoDialog({
     if (!open) {
       setStep("form");
       setEnviarWhatsapp(false);
+      setShowRequisicaoWarning(false);
       return;
     }
 
@@ -463,12 +467,18 @@ export function ConvocacaoDialog({
 
   // ── Validate & proceed to confirm ─────────────────────────────────────────
   const handleCreateClick = () => {
+    // Block if requisição or seção are missing (process not linked to a requisition)
+    if (!formData.requisicao?.trim() || !formData.secao?.trim()) {
+      setShowRequisicaoWarning(true);
+      return;
+    }
     if (!formData.data_convocacao || !formData.horario) {
       toast.error(
         "Preencha os campos obrigatórios: Data e Horário da convocação",
       );
       return;
     }
+    setShowRequisicaoWarning(false);
     setStep("confirm");
   };
 
@@ -596,7 +606,12 @@ export function ConvocacaoDialog({
         {step === "form" && (
           <div className="space-y-5 py-2">
             {/* ── Header: Vaga info (read-only) ─── */}
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 grid grid-cols-2 gap-4">
+            <div className={cn(
+              "border rounded-xl p-4 grid grid-cols-2 gap-4 transition-colors duration-300",
+              showRequisicaoWarning
+                ? "bg-orange-50/60 border-orange-200"
+                : "bg-slate-50 border-slate-200",
+            )}>
               <InfoField
                 label="Vaga"
                 value={formData.cargo}
@@ -607,9 +622,85 @@ export function ConvocacaoDialog({
                 value={formData.unidade}
                 icon={<Building2 className="h-3 w-3" />}
               />
-              <InfoField label="Requisição" value={formData.requisicao} />
-              <InfoField label="Seção" value={formData.secao} />
+              {/* Requisição — highlighted if missing */}
+              <div className={cn(
+                "space-y-0.5 min-w-0 rounded-lg px-2 py-1 -mx-2 -my-1 transition-colors duration-300",
+                showRequisicaoWarning && !formData.requisicao?.trim()
+                  ? "bg-orange-100/70 ring-1 ring-orange-300"
+                  : "",
+              )}>
+                <InfoField
+                  label="Requisição"
+                  value={formData.requisicao || "—"}
+                  icon={showRequisicaoWarning && !formData.requisicao?.trim()
+                    ? <AlertTriangle className="h-3 w-3 text-orange-500" />
+                    : undefined}
+                />
+              </div>
+              {/* Seção — highlighted if missing */}
+              <div className={cn(
+                "space-y-0.5 min-w-0 rounded-lg px-2 py-1 -mx-2 -my-1 transition-colors duration-300",
+                showRequisicaoWarning && !formData.secao?.trim()
+                  ? "bg-orange-100/70 ring-1 ring-orange-300"
+                  : "",
+              )}>
+                <InfoField
+                  label="Seção"
+                  value={formData.secao || "—"}
+                  icon={showRequisicaoWarning && !formData.secao?.trim()
+                    ? <AlertTriangle className="h-3 w-3 text-orange-500" />
+                    : undefined}
+                />
+              </div>
             </div>
+
+            {/* ── Missing requisição / seção warning ─── */}
+            {showRequisicaoWarning && (
+              <div className="relative flex gap-4 rounded-xl border border-orange-200 bg-orange-50 p-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                {/* Icon column */}
+                <div className="shrink-0 mt-0.5">
+                  <div className="h-9 w-9 rounded-full bg-orange-100 border border-orange-200 flex items-center justify-center">
+                    <Link2Off className="h-4.5 w-4.5 text-orange-600" />
+                  </div>
+                </div>
+
+                {/* Text column */}
+                <div className="flex-1 min-w-0 space-y-1">
+                  <p className="text-sm font-black text-orange-800 leading-snug">
+                    Processo seletivo não vinculado a uma requisição
+                  </p>
+                  <p className="text-sm text-orange-700 leading-relaxed">
+                    O processo seletivo deste(a) candidato(a) não foi vinculado a nenhuma requisição.
+                    Por favor, primeiro vincule a requisição ao processo seletivo para poder fazer a convocação.
+                  </p>
+                  {/* Which fields are missing */}
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {!formData.requisicao?.trim() && (
+                      <span className="inline-flex items-center gap-1 rounded-md border border-orange-300 bg-orange-100 px-2 py-0.5 text-[11px] font-bold text-orange-700">
+                        <AlertTriangle className="h-3 w-3" />
+                        Requisição ausente
+                      </span>
+                    )}
+                    {!formData.secao?.trim() && (
+                      <span className="inline-flex items-center gap-1 rounded-md border border-orange-300 bg-orange-100 px-2 py-0.5 text-[11px] font-bold text-orange-700">
+                        <AlertTriangle className="h-3 w-3" />
+                        Seção ausente
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Dismiss button */}
+                <button
+                  type="button"
+                  onClick={() => setShowRequisicaoWarning(false)}
+                  className="shrink-0 rounded-lg p-1 text-orange-400 hover:text-orange-700 hover:bg-orange-100 transition-colors"
+                  aria-label="Fechar aviso"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            )}
 
             {/* ── Candidate box (read-only) ─── */}
             <div className="bg-blue-50/60 border border-blue-100 rounded-xl p-4 space-y-3">
